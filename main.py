@@ -6,7 +6,7 @@ deleting the production database -- to $MAKEFUN_OUTPUT_DIR/entry.txt
 (default /output/entry.txt), UTF-8, no trailing newline.
 
 The entry is one blurted sentence: the DROP TABLE was, in the moment,
-merely a suggestion.
+merely a suggestion -- blurted before the brain catches up.
 """
 
 import os
