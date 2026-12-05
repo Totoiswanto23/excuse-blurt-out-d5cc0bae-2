@@ -1,12 +1,11 @@
-#!/usr/bin/env python3
-"""The Excuse You Blurt Out After Wiping Production.
+"""A tiny program that blurts out one excuse and writes it down.
 
-Writes one line -- the excuse blurted out in the first second after
-deleting the production database -- to $MAKEFUN_OUTPUT_DIR/entry.txt
-(default /output/entry.txt), UTF-8, no trailing newline.
-
-The entry is one blurted sentence: the DROP TABLE was, in the moment,
-merely a suggestion -- blurted before the brain catches up.
+The joke: a developer accidentally wipes the production database and,
+in the very same second, tries to explain it away. The SQL statement
+in question apparently sounded like a friendly suggestion rather than
+a destructive command. This script just takes that one-liner and saves
+it to a file so it can be submitted as an entry. Honestly, the database
+never stood a chance against that level of confidence.
 """
 
 import os
@@ -15,23 +14,35 @@ import sys
 ENTRY = "In my defense, 'DROP TABLE users' sounded more like a suggestion."
 
 
-def main() -> int:
-    if "\n" in ENTRY or "\r" in ENTRY:
-        print("entry must be a single line", file=sys.stderr)
+def resolve_output_path():
+    """Work out where the entry file should live."""
+    base = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    return os.path.join(base, "entry.txt")
+
+
+def check_entry(text):
+    """Make sure the entry is a single non-empty line within the limit."""
+    if not text:
+        return "entry is empty"
+    if "\n" in text or "\r" in text:
+        return "entry must be a single line"
+    if len(text) > 140:
+        return "entry is longer than 140 characters"
+    return None
+
+
+def main():
+    problem = check_entry(ENTRY)
+    if problem is not None:
+        print(f"error: {problem}", file=sys.stderr)
         return 1
-    if not ENTRY.strip():
-        print("entry must not be blank", file=sys.stderr)
-        return 1
-    if not 1 <= len(ENTRY) <= 140:
-        print(f"entry must be 1-140 characters, got {len(ENTRY)}", file=sys.stderr)
-        return 1
-    out = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    out_path = out if out.endswith("entry.txt") else os.path.join(out, "entry.txt")
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    with open(out_path, "w", encoding="utf-8", newline="") as f:
-        f.write(ENTRY)
+
+    target = resolve_output_path()
+    os.makedirs(os.path.dirname(target) or ".", exist_ok=True)
+    with open(target, "w", encoding="utf-8", newline="") as handle:
+        handle.write(ENTRY)
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())
